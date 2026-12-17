@@ -201,6 +201,16 @@ describe('ผลการประเมิน (Results)', () => {
     const fake = await api().post('/api/me/evidence').set(as('evaluatee')).field('indicator_id', '1').attach('file', EXE, 'fake.pdf');
     expect(fake.status).toBe(415);
   });
+  it('Regression: มีรอบใหม่ (active แต่ยังไม่มีการมอบหมาย) → อัปโหลดโดยไม่ระบุรอบยังเข้ารอบที่มีงานของตน', async () => {
+    const p = await api().post('/api/periods').set(as('admin')).send({ code: 'Y2570', name_th: 'รอบอนาคต', buddhist_year: 2570, start_date: '2026-10-01', end_date: '2027-09-30' });
+    expect(p.status).toBe(201);
+    const up = await api().post('/api/me/evidence').set(as('evaluatee')).field('indicator_id', '2').attach('file', PDF, 'media.pdf');
+    expect(up.status).toBe(201);
+    expect(up.body.period_id).toBe(1);
+    const rep = await api().get('/api/reports/normalized').set(as('evaluatee'));
+    expect(rep.body.period_id).toBe(1);
+    await api().delete(`/api/periods/${p.body.id}`).set(as('admin'));
+  });
   it('ประวัติ (History) ของกรรมการบันทึกการแก้คะแนน/ส่งผล', async () => {
     const h = (await api().get('/api/history').set(as('evaluator'))).body;
     expect(h.data.some((x) => x.action === 'submit')).toBe(true);

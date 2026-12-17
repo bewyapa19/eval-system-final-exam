@@ -32,7 +32,9 @@ const settle = () => page.waitForLoadState('networkidle').then(() => page.waitFo
 
 async function login(email) {
   await page.goto(`${BASE}/login`);
-  if (!page.url().includes('/login')) { await page.click('[data-testid=logout]'); await page.waitForURL('**/login'); }
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${BASE}/login`);
+  await page.waitForSelector('input[name=email]');
   await page.fill('input[name=email]', email);
   await page.fill('input[name=password]', 'Passw0rd!');
   await page.click('[data-testid=btn-login]');
@@ -85,7 +87,7 @@ const toastText = async () => (await page.locator('[data-testid=toast] .v-snackb
     await login('eva.it@ccollege.ac.th');
     await page.goto(`${BASE}/admin/users`);
     await page.waitForURL('**/403**');
-    expect(await page.locator('[data-testid=page-403]').isVisible(), 'ไม่แสดงหน้า 403');
+    await page.locator('[data-testid=page-403]').waitFor();
     await shot('UI-02-router-guard-403');
   });
 

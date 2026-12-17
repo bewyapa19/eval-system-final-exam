@@ -5,7 +5,7 @@ const config = require('../config');
 const { validate } = require('../utils/validate');
 const { parseListQuery, applySearch, paginate, applyFilters } = require('../utils/list');
 const { notFound, forbidden, badRequest, conflict } = require('../utils/httpError');
-const { evaluatorHasEvaluatee } = require('../services/access');
+const { evaluatorHasEvaluatee, currentPeriod } = require('../services/access');
 
 const base = () => db('attachments as x')
   .join('indicators as i', 'i.id', 'x.indicator_id')
@@ -59,7 +59,7 @@ exports.upload = async (req, res) => {
 
     const period = data.period_id
       ? await db('evaluation_periods').where('id', data.period_id).first()
-      : await db('evaluation_periods').where('status', 'active').orderBy('start_date', 'desc').first();
+      : await currentPeriod({ role: 'evaluatee', id: evaluateeId });
     if (!period) throw badRequest('ไม่พบรอบการประเมิน');
     if (period.status !== 'active') throw conflict('PERIOD_CLOSED', 'รอบการประเมินปิดแล้ว ไม่สามารถอัปโหลดหลักฐานได้');
 

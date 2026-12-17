@@ -38,3 +38,21 @@ async function evaluatorHasEvaluatee(evaluatorId, evaluateeId, periodId) {
 }
 
 module.exports = { canAccessAssignment, loadAssignment, getAccessibleAssignment, scopeByRole, evaluatorHasEvaluatee };
+
+/**
+ * รอบ "ปัจจุบัน" เมื่อไม่ระบุ period_id: รอบ active ที่มีการมอบหมาย (ถ้าระบุ user → เฉพาะที่ user เกี่ยวข้อง)
+ * เรียงให้รอบที่วันนี้อยู่ในช่วงมาก่อน แล้วจึงรอบที่เริ่มล่าสุด
+ */
+async function currentPeriod(user) {
+  const qb = db('evaluation_periods as p').where('p.status', 'active')
+    .whereExists(function () {
+      this.select(db.raw(1)).from('assignments as a').whereRaw('a.period_id = p.id').where('a.status', 'active');
+      if (user?.role === 'evaluatee') this.where('a.evaluatee_id', user.id);
+      if (user?.role === 'evaluator') this.where('a.evaluator_id', user.id);
+    })
+    .orderByRaw('(CURDATE() BETWEEN p.start_date AND p.end_date) DESC')
+    .orderBy('p.start_date', 'desc')
+    .first('p.*');
+  return (await qb) || db('evaluation_periods').where('status', 'active').orderBy('start_date', 'desc').first();
+}
+module.exports.currentPeriod = currentPeriod;

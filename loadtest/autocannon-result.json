@@ -1,0 +1,35 @@
+[
+  {
+    "endpoint": "health",
+    "requests": 58398,
+    "rps": 2920,
+    "p50": 18,
+    "p90": 33,
+    "p97_5": 48,
+    "p99": 58,
+    "errors": 0,
+    "pass_p95_lt_500": true
+  },
+  {
+    "endpoint": "results list",
+    "requests": 17003,
+    "rps": 850,
+    "p50": 58,
+    "p90": 99,
+    "p97_5": 119,
+    "p99": 127,
+    "errors": 0,
+    "pass_p95_lt_500": true
+  },
+  {
+    "endpoint": "normalized report",
+    "requests": 15857,
+    "rps": 793,
+    "p50": 58,
+    "p90": 118,
+    "p97_5": 134,
+    "p99": 143,
+    "errors": 0,
+    "pass_p95_lt_500": true
+  }
+]

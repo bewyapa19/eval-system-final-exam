@@ -19,7 +19,9 @@ export function useLookups() {
     await Promise.all(keys.map(async (k) => { data.value[k] = await tasks[k]() }))
   }
 
-  const activePeriod = computed(() => data.value.periods.find((p) => p.status === 'active') || data.value.periods[0])
+  // รอบปัจจุบัน = รอบ active ที่มีการมอบหมายแล้ว (ถ้าไม่มี ใช้รอบ active ล่าสุด)
+  const activePeriod = computed(() => data.value.periods.find((p) => p.status === 'active' && Number(p.assignment_count) > 0)
+    || data.value.periods.find((p) => p.status === 'active') || data.value.periods[0])
 
   return {
     data,

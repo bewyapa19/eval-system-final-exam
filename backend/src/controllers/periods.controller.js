@@ -17,11 +17,11 @@ const checkDates = (d) => {
 };
 
 exports.list = async (req, res) => {
-  const opts = parseListQuery(req.query, { sortable: { id: 'id', code: 'code', name_th: 'name_th', start_date: 'start_date', buddhist_year: 'buddhist_year', status: 'status' } });
-  const qb = db('evaluation_periods').select('*');
-  applySearch(qb, opts.q, ['code', 'name_th']);
-  applyFilters(qb, req.query, { status: 'status' });
-  res.json(await paginate(qb, opts, 'id'));
+  const opts = parseListQuery(req.query, { sortable: { id: 'ep.id', code: 'ep.code', name_th: 'ep.name_th', start_date: 'ep.start_date', buddhist_year: 'ep.buddhist_year', status: 'ep.status' } });
+  const qb = db('evaluation_periods as ep').select('ep.*', db.raw("(SELECT COUNT(*) FROM assignments a WHERE a.period_id = ep.id AND a.status = 'active') AS assignment_count"));
+  applySearch(qb, opts.q, ['ep.code', 'ep.name_th']);
+  applyFilters(qb, req.query, { status: 'ep.status' });
+  res.json(await paginate(qb, opts, 'ep.id'));
 };
 
 exports.get = async (req, res) => {

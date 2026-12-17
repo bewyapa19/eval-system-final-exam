@@ -1,0 +1,98 @@
+{
+  "total": 15,
+  "pass": 15,
+  "fail": 0,
+  "consoleErrors": [],
+  "results": [
+    {
+      "id": "UI-01",
+      "name": "เมนู/หน้า Home แตกต่างตามบทบาท (3 บทบาท)",
+      "status": "pass",
+      "ms": 4124
+    },
+    {
+      "id": "UI-02",
+      "name": "Router Guard: evaluator เข้า /admin/users → หน้า 403",
+      "status": "pass",
+      "ms": 1479
+    },
+    {
+      "id": "UI-03",
+      "name": "Deep-link + Refresh คงสิทธิ์; Logout แล้วเข้าลิงก์เดิม → Login",
+      "status": "pass",
+      "ms": 2431
+    },
+    {
+      "id": "UI-04",
+      "name": "Required/Pattern/MaxLength → error ที่ field + ปุ่มบันทึก disabled",
+      "status": "pass",
+      "ms": 3393
+    },
+    {
+      "id": "UI-05",
+      "name": "Range/Enum: score 5 ถูกบล็อก, score 3 บันทึกได้ + success toast",
+      "status": "pass",
+      "ms": 3378
+    },
+    {
+      "id": "UI-06",
+      "name": "Server error 409 (Duplicate Assignment) → UI แสดงข้อความอ่านง่าย ไม่ค้าง",
+      "status": "pass",
+      "ms": 4039
+    },
+    {
+      "id": "UI-07",
+      "name": "UX States: ขณะ submit มี loading/disabled; สำเร็จแล้วปิดฟอร์ม + toast",
+      "status": "pass",
+      "ms": 2541
+    },
+    {
+      "id": "UI-08",
+      "name": "Filter + Sort: กรองบทบาท + สลับ asc/desc → ลำดับกลับจริง",
+      "status": "pass",
+      "ms": 2855
+    },
+    {
+      "id": "UI-09",
+      "name": "Pagination + meta: หน้า 1 → 2 → หน้าท้าย; total ตรงกับ API",
+      "status": "pass",
+      "ms": 2165
+    },
+    {
+      "id": "UI-10",
+      "name": "ไฟล์ >10MB ถูกบล็อกที่ UI (ไม่ส่งไป API)",
+      "status": "pass",
+      "ms": 2773
+    },
+    {
+      "id": "UI-11",
+      "name": "ไฟล์ .exe ถูกบล็อก; ไฟล์ .pdf อัปโหลดสำเร็จ",
+      "status": "pass",
+      "ms": 768
+    },
+    {
+      "id": "UI-12",
+      "name": "Badge สถานะตรงกับ API + Filter สถานะคงค่าหลัง Refresh",
+      "status": "pass",
+      "ms": 4408
+    },
+    {
+      "id": "UI-13",
+      "name": "Evaluatee Flow: อัปโหลดหลักฐาน → เห็นไฟล์ในหน้าตน; ตัวชี้วัดที่ไม่มีไฟล์มีคำเตือน",
+      "status": "pass",
+      "ms": 4371
+    },
+    {
+      "id": "UI-14",
+      "name": "Evaluator Flow: กรอกผล → ยืนยัน → สถานะ/คะแนนอัปเดต และรายงานสะท้อนทันที",
+      "status": "pass",
+      "ms": 5814
+    },
+    {
+      "id": "UI-15",
+      "name": "Register: สมัครสมาชิก → login ได้บทบาท evaluatee",
+      "status": "pass",
+      "ms": 995
+    }
+  ]
+}

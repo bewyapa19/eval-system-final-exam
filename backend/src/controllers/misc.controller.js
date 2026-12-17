@@ -1,5 +1,6 @@
 const os = require('os');
 const db = require('../db');
+const { currentPeriod } = require('../services/access');
 const { parseListQuery, paginate, applyFilters, applySearch } = require('../utils/list');
 
 /** GET /system/health — ใช้กับ Nginx/Docker healthcheck */
@@ -65,7 +66,7 @@ exports.history = async (req, res) => {
 /** GET /dashboard/summary — ตัวเลขสรุปบนหน้า Home ตามบทบาท */
 exports.dashboard = async (req, res) => {
   const { user } = req;
-  const period = await db('evaluation_periods').where('status', 'active').orderBy('start_date', 'desc').first();
+  const period = await currentPeriod(user.role === 'admin' ? null : user);
   const count = async (qb) => Number((await qb.count({ n: '*' }).first()).n);
 
   if (user.role === 'admin') {

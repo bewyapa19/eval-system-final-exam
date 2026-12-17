@@ -42,11 +42,11 @@ onMounted(async () => {
   const [rep, top, ind, res, per] = await Promise.all([
     api('/reports/normalized'), api('/topics', { query: { pageSize: 100, sort: 'code:asc', active: 1 } }),
     api('/indicators', { query: { pageSize: 100, active: 1 } }), api('/results', { query: { pageSize: 100 } }),
-    api('/periods', { query: { status: 'active', pageSize: 1, sort: 'start_date:desc' } }),
+    api('/dashboard/summary'),
   ])
   row.value = rep.data[0] || null
   topics.value = top.data
-  period.value = per.data[0]
+  period.value = per.period
   details.value = ind.data.map((i) => {
     const r = res.data.find((x) => x.indicator_id === i.id)
     const text = !r ? '-' : i.type === 'yes_no' ? (r.value_yes_no ? 'มี' : 'ไม่มี') : `${r.score}/4`
