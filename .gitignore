@@ -1,0 +1,11 @@
+node_modules/
+.nuxt/
+.output/
+.env
+backend/.env
+backend/uploads/*
+!backend/uploads/seed/
+backend/test-results/
+backups/
+tests/ui/.tmp/
+*.log
