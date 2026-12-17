@@ -1,0 +1,77 @@
+# ระบบประเมินบุคลากร — db + api (2 replicas) + ui + nginx (LB) + phpmyadmin
+# รัน: docker compose up -d --build   → เว็บ http://localhost:8080  phpMyAdmin http://localhost:8081
+name: eval-system
+
+services:
+  db:
+    image: mysql:8.0
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: eval_db
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      TZ: Asia/Bangkok
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    image: eval-system-api
+    environment:
+      NODE_ENV: production
+      PORT: 7000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${APP_DB_USER}
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+      DB_NAME: eval_db
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES: 8h
+      CORS_ORIGIN: http://localhost:8080
+      UPLOAD_DIR: /data/uploads
+      MAX_UPLOAD_MB: 10
+    volumes:
+      - uploads:/data/uploads        # ใช้ร่วมกันทุก replica
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+  ui:
+    build: ./frontend
+    image: eval-system-ui
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.lb.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api: { condition: service_healthy }
+      ui: { condition: service_started }
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+    depends_on: [db]
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  uploads:
